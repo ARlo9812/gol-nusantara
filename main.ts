@@ -3,12 +3,17 @@
  *
  * Run with Node 22+ (type-stripping):  node main.ts
  * Copies the static game (game/) and the real screenshots (screenshots/)
- * into out/, then writes dossier.json with the kit's buildDossier using
- * the exact caps from vendor/makefun-game.ts, plus build-info.json.
- * The game itself is plain HTML/CSS/JS with zero network requests and
- * zero dependencies.
+ * into the output directory, then writes dossier.json with the kit's
+ * buildDossier using the exact caps from vendor/makefun-game.ts, plus
+ * build-info.json. The game itself is plain HTML/CSS/JS with zero
+ * network requests and zero dependencies.
+ *
+ * Output directory: the grader runs this with a read-only repository at
+ * /bot and a writable /output, so it writes to MAKEFUN_OUTPUT_DIR when
+ * set (the grader sets it to /output) and to a local out/ otherwise.
+ * Writing into the repository itself fails in the grader (read-only).
  */
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -16,7 +21,9 @@ import { buildDossier } from './vendor/makefun-game.ts';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const gameDir = path.join(root, 'game');
 const shotsDir = path.join(root, 'screenshots');
-const outDir = path.join(root, 'out');
+// Grader convention (kit starter): output goes to MAKEFUN_OUTPUT_DIR
+// (/output in the grader), never into the read-only repository.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? path.join(root, 'out');
 
 function listFiles(dir: string, base: string): string[] {
   const out: string[] = [];
@@ -26,6 +33,27 @@ function listFiles(dir: string, base: string): string[] {
     else out.push(path.relative(base, p));
   }
   return out.sort();
+}
+
+// The grader reads /output as a different user, so every file left there
+// must be world-readable (0644) and every directory world-readable and
+// enterable (0755), whatever the container's umask. Best effort: the
+// grader's defaults already produce those modes, this only guarantees it.
+function chmodTree(dir: string): void {
+  for (const name of readdirSync(dir)) {
+    const p = path.join(dir, name);
+    try {
+      const st = statSync(p);
+      if (st.isDirectory()) {
+        chmodSync(p, 0o755);
+        chmodTree(p);
+      } else if (st.isFile()) {
+        chmodSync(p, 0o644);
+      }
+    } catch {
+      // Leave the file as the platform made it.
+    }
+  }
 }
 
 function main(): void {
@@ -60,6 +88,7 @@ function main(): void {
     files,
   };
   writeFileSync(path.join(outDir, 'build-info.json'), JSON.stringify(manifest, null, 2) + '\n');
+  chmodTree(outDir);
   console.log('Gol Nusantara build OK');
   console.log('  out/: ' + files.length + ' files');
   for (const f of files) console.log('    - ' + f);
