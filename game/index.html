@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gol Nusantara — Game Sepak Bola</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="match-log">
+    <div class="log-title">LOG PERTANDINGAN</div>
+    <div id="log-lines"></div>
+    <div class="log-hint">WASD gerak &middot; Tahan Spasi tembakan &middot; Shift sprint &middot; P jeda &middot; R ulang &middot; M suara</div>
+  </div>
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <div class="stadium-tag">STADION GELORA NUSANTARA &middot; LAGA MALAM</div>
+      <h1>GOL<br>NUSANTARA</h1>
+      <div class="matchup">
+        <span class="team home">NUSANTARA FC</span>
+        <span class="vs">VS</span>
+        <span class="team away">SAMUDRA UNITED</span>
+      </div>
+      <p class="brief">Laga malam di bawah lampu stadion. Bawa <b>Nusantara FC</b> (oranye)
+      mengalahkan <b>Samudra United</b> (cyan) dalam pertandingan <b>2 menit</b>
+      5 lawan 5. Rebut bola, isi power tembakanmu, dan cetak gol
+      sebanyak-banyaknya sebelum peluit akhir berbunyi — tribun Gelora
+      Nusantara akan bergemuruh.</p>
+      <button id="btn-start" class="btn big">&#9654; &nbsp;MULAI PERTANDINGAN</button>
+      <button id="btn-how" class="btn">CARA MAIN</button>
+      <div id="how" class="hidden">
+        <p><b>Gerak:</b> WASD / tombol panah &nbsp;•&nbsp; <b>Tembakan bermuatan:</b> tahan Spasi untuk mengisi power (makin lama makin keras), lepas untuk menendang — arah tendangan = arah gerakmu, diam = tendang ke gawang lawan</p>
+        <p><b>Sprint:</b> tahan Shift untuk berlari cepat — memakai stamina (meter hijau di bawah layar). Stamina habis = tidak bisa sprint sampai terisi lagi.</p>
+        <p><b>Kontrol otomatis:</b> pemain yang kamu kendalikan berpindah ke rekan setim terdekat bola (tanda panah putih).</p>
+        <p><b>Gol:</b> bola melewati garis gawang di antara kedua tiang. Setelah gol, kickoff diulang dari tengah lapangan.</p>
+        <p><b>P</b> jeda &nbsp;•&nbsp; <b>R</b> ulang pertandingan &nbsp;•&nbsp; <b>M</b> suara hidup/mati</p>
+      </div>
+      <p class="fine">Original game, art, names and sounds — made for the make.fun soccer game bounty. Plays fully offline.</p>
+      <button id="btn-mute" class="btn small"><span id="mute-label">Suara: HIDUP (M)</span></button>
+    </div>
+  </div>
+  <div id="end" class="overlay hidden">
+    <div class="panel">
+      <div class="stadium-tag">STADION GELORA NUSANTARA &middot; LAGA MALAM</div>
+      <h1 id="end-title">MENANG!</h1>
+      <p id="end-text" class="brief"></p>
+      <div id="end-stats" class="stats"></div>
+      <button id="btn-again" class="btn big">&#8635; &nbsp;MAIN LAGI</button>
+    </div>
+  </div>
+  <div id="pause" class="overlay hidden">
+    <div class="panel small">
+      <h1>JEDA</h1>
+      <p class="brief">Tekan <b>P</b> atau klik di bawah untuk lanjut.</p>
+      <button id="btn-resume" class="btn big">&#9654; &nbsp;LANJUT</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
