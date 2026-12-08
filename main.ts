@@ -80,10 +80,12 @@ function main(): void {
   writeFileSync(path.join(outDir, 'dossier.json'), dossier);
 
   const files = listFiles(outDir, outDir);
+  // No wall-clock time here: the grader runs the program twice and the
+  // two outputs must match byte for byte, so nothing in /output may
+  // depend on when the run happened.
   const manifest = {
     name: 'Gol Nusantara',
     bounty: 'best-soccer-game-20261207-1600',
-    builtAt: new Date().toISOString(),
     entry: 'game/index.html',
     files,
   };
